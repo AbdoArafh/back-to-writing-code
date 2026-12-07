@@ -1,4 +1,4 @@
-from ast import ExtSlice
+from PIL import Image
 from colorsys import hsv_to_rgb
 from concurrent.futures import ProcessPoolExecutor
 import math
@@ -7,8 +7,8 @@ import os
 from modules.utils import map_value
 from modules.render_video import frames_to_video
 
-width = 720
-height = 480
+width = 1920
+height = 1080
 
 def draw_circles(modifier):
     pixels = [(0, 0, 0) for _ in range(width * height)]
@@ -22,6 +22,11 @@ def draw_circles(modifier):
         except Exception:
             print(f"indecies out range: x => {x} | y => {y}")
 
+    def draw_dot(x, y, color, size = 1):
+        for i in range(-size, size + 1):
+            for j in range(-size, size + 1):
+                set_pixel(x + i, y + j, color)
+
     center_x = width / 2
     center_y = height / 2
 
@@ -29,10 +34,10 @@ def draw_circles(modifier):
         for i in range(resolution):
             angle = math.pi * 2 * (i / resolution) + starting_angle
 
-            x = int(round(math.cos(angle) * radius) + center_x)
-            y = int(round(math.sin(angle) * radius) + center_y)
+            x = int(round(math.cos(angle) * radius * map_value(modifier, 0, math.pi, 1, 2)) + center_x)
+            y = int(round(math.sin(angle) * radius * map_value(modifier, 0, math.pi, 1, 2)) + center_y)
 
-            set_pixel(x, y, color)
+            draw_dot(x, y, color, size=2)
 
     for i in range(70):
         color = hsv_to_rgb(i / 100, 0.5, 1)
@@ -49,20 +54,16 @@ number_of_frames = 120
 
 def render_frame(frame):
     os.makedirs(directory, exist_ok=True)
-    image_file = open(f"{directory}/frame-{str(frame).zfill(4)}.ppm", "w")
-    image_file.write(f"""P3
-    {width} {height}
-    255
-    """)
+
+    image_file = Image.new("RGB", (width, height))
 
     pixels = draw_circles((frame / number_of_frames) * math.pi)
 
-    for i in range(width * height):
-            pixel = pixels[i]
-            image_file.write(f"{int(round(pixel[0] * 255))} {int(round(pixel[1] * 255))} {int(round(pixel[2] * 255))} ")
+    pixels = [(int(round(r * 255)), int(round(g * 255)), int(round(b * 255))) for r, g, b in pixels]
 
-    image_file.close()
+    image_file.putdata(pixels)
 
+    image_file.save(f"{directory}/frame-{str(frame).zfill(4)}.png")
 
     print(f"Frame {frame} drawn!")
 

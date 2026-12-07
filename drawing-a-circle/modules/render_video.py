@@ -2,15 +2,15 @@ import os
 import subprocess
 
 def frames_to_video(directory):
-    # Scan directory for matching PPM frame files
+    # Scan directory for matching PNG frame files
     frames = sorted(
         f for f in os.listdir(directory)
-        if f.startswith("frame-") and f.endswith(".ppm")
+        if f.startswith("frame-") and f.endswith(".png")
     )
     frame_count = len(frames)
 
     if frame_count == 0:
-        raise FileNotFoundError(f"No frame-*.ppm files found in '{directory}'")
+        raise FileNotFoundError(f"No frame-*.png files found in '{directory}'")
 
     print(f"Found {frame_count} frames in '{directory}'. Rendering video...")
 
@@ -20,7 +20,7 @@ def frames_to_video(directory):
         "ffmpeg",
         "-y",
         "-framerate", "30",
-        "-i", os.path.join(directory, "frame-%04d.ppm"),
+        "-i", os.path.join(directory, "frame-%04d.png"),
         "-frames:v", str(frame_count),
         "-c:v", "libx264",
         "-pix_fmt", "yuv420p",
