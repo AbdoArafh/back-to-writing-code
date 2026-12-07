@@ -4,4 +4,4 @@ I was just drawing a circle in a "PPM" image, but got a bit carried away to mult
 
 ## Demo
 
-<video src="demo.mp4" ontrols autoplay loop muted></video>
+<video src="demo.mp4" controls autoplay loop muted></video>
