@@ -1,8 +1,2 @@
-from os import mkdir
-
-
-def try_mkdir(name):
-    try:
-        mkdir(name)
-    except:
-        pass
+def map_value(value, in_min, in_max, out_min, out_max):
+    return out_min + (value - in_min) * (out_max - out_min) / (in_max - in_min)

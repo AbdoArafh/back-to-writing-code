@@ -1,62 +1,61 @@
+from ast import ExtSlice
 from colorsys import hsv_to_rgb
+from concurrent.futures import ProcessPoolExecutor
 import math
 from os import listdir
-from modules.utils import try_mkdir
+import os
+from modules.utils import map_value
 from modules.render_video import frames_to_video
 
-width = 480
-height = 320
-
-colors = {
-    "white": (1, 1, 1),
-    "black": (0, 0, 0)
-}
-
-pixels = [(0, 0, 0) for _ in range(width * height)]
-
-def set_pixel(x, y, color):
-    if x < 0 or x >= width or y < 0 or y >= height:
-        return
-
-    try:
-        pixels[(y * width) + x] = color
-    except Exception:
-        print(f"indecies out range: x => {x} | y => {y}")
-
-center_x = width / 2
-center_y = height / 2
-
-def draw_circle(x, y, radius, starting_angle = 0.0, resolution = 100, color=colors["white"]):
-    for i in range(resolution):
-        angle = math.pi * 2 * (i / resolution) + starting_angle
-
-        x = int(round(math.cos(angle) * radius) + center_x)
-        y = int(round(math.sin(angle) * radius) + center_y)
-
-        set_pixel(x, y, color)
+width = 720
+height = 480
 
 def draw_circles(modifier):
-    for i in range(100):
-        color = hsv_to_rgb(i / 100, 0.5, 1)
-        draw_circle(center_x, center_y, i * 4, starting_angle=((i / math.pi * 4) + modifier) % math.pi * 2, color=color)
+    pixels = [(0, 0, 0) for _ in range(width * height)]
 
-try_mkdir("videos")
+    def set_pixel(x, y, color):
+        if x < 0 or x >= width or y < 0 or y >= height:
+            return
+
+        try:
+            pixels[(y * width) + x] = color
+        except Exception:
+            print(f"indecies out range: x => {x} | y => {y}")
+
+    center_x = width / 2
+    center_y = height / 2
+
+    def draw_circle(x, y, radius, starting_angle = 0.0, resolution = 100, color=(1, 1, 1)):
+        for i in range(resolution):
+            angle = math.pi * 2 * (i / resolution) + starting_angle
+
+            x = int(round(math.cos(angle) * radius) + center_x)
+            y = int(round(math.sin(angle) * radius) + center_y)
+
+            set_pixel(x, y, color)
+
+    for i in range(70):
+        color = hsv_to_rgb(i / 100, 0.5, 1)
+        draw_circle(center_x, center_y, i * 9, starting_angle=((i / math.pi * 4) + modifier) % math.pi * 2, color=color, resolution=int(map_value(i, 0, 70, 10, 100)))
+
+    return pixels
+
+os.makedirs("videos", exist_ok=True)
 number_of_videos = len(listdir("videos"))
 
 directory = f"videos/video-{str(number_of_videos + 1).zfill(2)}"
 
-modifier = 0
-for frame in range(120):
-    try_mkdir(directory)
+number_of_frames = 120
+
+def render_frame(frame):
+    os.makedirs(directory, exist_ok=True)
     image_file = open(f"{directory}/frame-{str(frame).zfill(4)}.ppm", "w")
     image_file.write(f"""P3
     {width} {height}
     255
     """)
 
-    pixels = [(0, 0, 0) for _ in range(width * height)]
-
-    draw_circles(modifier)
+    pixels = draw_circles((frame / number_of_frames) * math.pi)
 
     for i in range(width * height):
             pixel = pixels[i]
@@ -67,6 +66,7 @@ for frame in range(120):
 
     print(f"Frame {frame} drawn!")
 
-    modifier += 0.1
+with ProcessPoolExecutor() as executor:
+    executor.map(render_frame, range(number_of_frames))
 
 frames_to_video(directory)
