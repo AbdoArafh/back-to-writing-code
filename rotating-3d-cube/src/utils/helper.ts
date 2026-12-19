@@ -3,7 +3,7 @@ import Vec2 from "./vec2";
 import Vec3 from "./vec3";
 
 export function clear() {
-  ctx.fillStyle = "black";
+  ctx.fillStyle = "#1e1e1e";
   ctx.fillRect(0, 0, width, height);
 }
 
@@ -24,6 +24,20 @@ export function drawLine(from: Vec2, to: Vec2, color: string = "blue") {
   ctx.stroke();
 }
 
+export function drawFace(points: Vec3[], vertices: number[][], color: string = "white") {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.beginPath();
+  ctx.moveTo(points[vertices[0][0]].worldToScreen().x, points[vertices[0][0]].worldToScreen().y);
+  for (let i = 0; i < vertices.length; i++) {
+    // const from = points[vertices[i][0]].worldToScreen();
+    const to = points[vertices[i][1]].worldToScreen();
+    ctx.lineTo(to.x, to.y);
+  }
+
+  ctx.fill();
+}
+
 export function random(start?: number, end?: number) {
   if (isNaN(+start) && isNaN(+end)) return Math.random();
   if (!isNaN(+start) && isNaN(+end)) return Math.random() * start;
@@ -35,4 +49,11 @@ export function centerOfPoints(points: Vec3[]) {
   const count = points.length;
 
   return new Vec3(sum.x / count, sum.y / count, sum.z / count);
+}
+
+export function centerOfFace(points: Vec3[], face: number[][]) {
+  const uniquePoints = new Set<number>();
+  face.forEach(line => uniquePoints.add(line[0]) && uniquePoints.add(line[1]));
+
+  return centerOfPoints([...uniquePoints].map(index => points[index]));
 }

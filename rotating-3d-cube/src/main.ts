@@ -1,5 +1,5 @@
 import "./style.css";
-import { centerOfPoints, clear, drawLine, drawPoint } from "./utils/helper";
+import { centerOfFace, centerOfPoints, clear, drawFace } from "./utils/helper";
 import Vec3 from "./utils/vec3";
 
 const points = [
@@ -65,17 +65,24 @@ function draw() {
   const center = centerOfPoints(points);
 
   for (let i = 0; i < points.length; i++) {
-    drawPoint(points[i].worldToScreen())
-
     points[i].rotatexz(0.01, center);
-    points[i].rotateyz(0.01, center);
+    points[i].rotateyz(0.02, center);
     points[i].rotatexy(0.01, center);
   }
 
-  for (let i = 0; i < faces.length; i++) {
-    for (let j = 0; j < faces[i].length; j++) {
-      drawLine(points[faces[i][j][0]].worldToScreen(), points[faces[i][j][1]].worldToScreen())
-    }
+  const oceanSunset = new Map([
+    '#264653', // Deep Charcoal Teal
+    '#2a9d8f', // Seafoam Green
+    '#e9c46a', // Warm Sand Yellow
+    '#f4a261', // Soft Tangerine
+    '#e76f51', // Terracotta Coral
+    '#8ab17d'  // Sage Olive
+    ].map((color, i) => [faces[i], color]));
+
+  const sortedFaces = [...faces].sort((a, b) => centerOfFace(points, b).z - centerOfFace(points, a).z);
+
+  for (let i = 0; i < sortedFaces.length; i++) {
+    drawFace(points, sortedFaces[i], oceanSunset.get(sortedFaces[i]));
   }
 
   requestAnimationFrame(draw);

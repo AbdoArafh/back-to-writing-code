@@ -4,4 +4,16 @@ I'm impressed of what I managed to do this time, WOW!!!! 🎉🎉🎉
 
 Simply what I did is doing some 3d maths and then projected a 3d cube on screen space and it looks good, maybe the performance isn't the best ever and I know that, but I made without AI, and mostly wrote the code from scratch (The browser canvas API I didn't write 😉)
 
-![screenshot](./screenshot.png)
+## First Stage
+
+I drew the cube as lines
+
+![Lines only screenshot](./screenshots/lines-only.png)
+
+## Second Stage
+
+I drew the cube as a solid object with colored faces, and actually did z-sorting. I have only seen it in videos before and have never done any of this. I'm so happy now that it works 🎉
+
+I know what I did insn't the best thing ever or the most complicated, but it's my progress and feels so good that I did by myself.
+
+![Solid cube screenshot](./screenshots/colored-faces.png)
