@@ -1,5 +1,5 @@
 import "./style.css";
-import { centerOfFace, centerOfPoints, clear, drawFace } from "./utils/helper";
+import { brightness, centerOfFace, centerOfPoints, clear, drawFace, drawPoint } from "./utils/helper";
 import Vec3 from "./utils/vec3";
 
 const points = [
@@ -59,15 +59,20 @@ const faces = [
   ],
 ]
 
+const light = new Vec3(0, -2, -2);
+const center = centerOfPoints(points);
+for (let i = 0; i < points.length; i++) {
+  points[i].rotatexz(Math.PI / 4, center);
+  points[i].rotateyz(Math.PI / 4, center)
+}
+
 function draw() {
   clear();
 
-  const center = centerOfPoints(points);
-
   for (let i = 0; i < points.length; i++) {
-    points[i].rotatexz(0.01, center);
-    points[i].rotateyz(0.02, center);
-    points[i].rotatexy(0.01, center);
+    points[i].rotatexz(0.005, center);
+    points[i].rotateyz(0.005, center);
+    // points[i].rotatexy(0.01, center);
   }
 
   const oceanSunset = new Map([
@@ -82,8 +87,17 @@ function draw() {
   const sortedFaces = [...faces].sort((a, b) => centerOfFace(points, b).z - centerOfFace(points, a).z);
 
   for (let i = 0; i < sortedFaces.length; i++) {
-    drawFace(points, sortedFaces[i], oceanSunset.get(sortedFaces[i]));
+    const c = centerOfFace(points, sortedFaces[i]);
+    const faceDirection = Vec3.sub(c, center).normalized();
+    const dotProduct = Math.max(Vec3.dot(light.normalized(), faceDirection), 0);
+
+    drawFace(points, sortedFaces[i], brightness(oceanSunset.get(sortedFaces[i]), dotProduct));
   }
+
+  drawPoint(light.worldToScreen())
+
+  // light.rotatexz(0.01);
+  // light.rotateyz(0.01);
 
   requestAnimationFrame(draw);
 }

@@ -57,3 +57,12 @@ export function centerOfFace(points: Vec3[], face: number[][]) {
 
   return centerOfPoints([...uniquePoints].map(index => points[index]));
 }
+
+//----------------------- COLORS ---------------------------------
+export function brightness(color: string, percentage: number) {
+  const r = parseInt(color.substring(1, 3), 16);
+  const g = parseInt(color.substring(3, 5), 16);
+  const b = parseInt(color.substring(5, 7), 16);
+
+  return `rgb(${Math.round(r * percentage)}, ${Math.round(g * percentage)}, ${Math.round(b * percentage)})`;
+}

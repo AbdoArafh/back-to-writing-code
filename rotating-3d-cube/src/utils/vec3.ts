@@ -57,4 +57,20 @@ export default class Vec3 {
   static add(a: Vec3, b: Vec3) {
     return new Vec3(a.x + b.x, a.y + b.y, a.z + b.z);
   }
+
+  normalized() {
+    const length = Math.hypot(this.x, this.y, this.z);
+
+    if (!length) return new Vec3(0, 0, 0);
+
+    return new Vec3(this.x / length, this.y / length, this.z / length);
+  }
+
+  static dot(a: Vec3, b: Vec3) {
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+  }
+
+  static sub(a: Vec3, b: Vec3) {
+    return new Vec3(a.x - b.x, a.y - b.y, a.z - b.z);
+  }
 }

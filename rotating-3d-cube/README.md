@@ -17,3 +17,11 @@ I drew the cube as a solid object with colored faces, and actually did z-sorting
 I know what I did insn't the best thing ever or the most complicated, but it's my progress and feels so good that I did by myself.
 
 ![Solid cube screenshot](./screenshots/colored-faces.png)
+
+## Third Stage
+
+I added one light in the scene that determines the brightness of the faces, used the custom functions I wrote like `Vec3.dot` for getting the dot product (There are a lot of learning material online if you don't understand what it's used for) and `normalized` and much more. What I love the most is that everything clicks together like puzzle. It's very satisfiying to have a system that just works
+
+![Solid cube under light](./screenshots/with-light.png)
+
+I love how the progress is moving now and really excisted for more
