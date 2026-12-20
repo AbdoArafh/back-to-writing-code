@@ -22,6 +22,6 @@ I know what I did insn't the best thing ever or the most complicated, but it's m
 
 I added one light in the scene that determines the brightness of the faces, used the custom functions I wrote like `Vec3.dot` for getting the dot product (There are a lot of learning material online if you don't understand what it's used for) and `normalized` and much more. What I love the most is that everything clicks together like puzzle. It's very satisfiying to have a system that just works
 
-![Solid cube under light](./screenshots/with-light.png)
+![Solid cube under light](./screenshots/with-light.webp)
 
 I love how the progress is moving now and really excisted for more
